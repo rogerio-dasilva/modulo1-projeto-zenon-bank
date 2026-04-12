@@ -16,13 +16,15 @@ public class TransactionIngestor {
         arquivo = new File(nomeArquivo);
     }
 
-    public List<Transaction> ler(int linhas){
+    public List<Resultado<Transaction>> ler(int linhas){
         try {
             Stream<String> linhasArquivo = Files.readAllLines(arquivo.toPath()).stream().skip(1);
             if(linhas > 0){
                 linhasArquivo = linhasArquivo.limit(linhas);
             }
-            return linhasArquivo.map((linha) -> Transaction.parse(linha)).collect(Collectors.toList());
+            return linhasArquivo.map((linha) -> Transaction.parse(linha))
+                    .filter(r -> r.isSucesso())
+                    .collect(Collectors.toList());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
