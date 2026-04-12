@@ -1,29 +1,16 @@
 package br.com.zenon;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class Main {
 
+    static final String RAIZ = "/home/administrador/kdi/git/github/unipds";
+
     static void main() {
-        var t1 = new Transaction(
-                1,
-                Type.PAYMENT,
-                new java.math.BigDecimal("9839.64"),
-                new Customer("C1231006815", new BigDecimal("170136.0"), new BigDecimal("160296.36")),
-                new Customer("M1979787155", new BigDecimal("0.00"), new BigDecimal("0.00")),
-                0,
-                0
-        );
-        var t2 = new Transaction(
-                743,
-                Type.CASH_OUT,
-                new java.math.BigDecimal("850002.52"),
-                new Customer("C1280323807", new BigDecimal("850002.52"), new BigDecimal("0.0")),
-                new Customer("C873221189", new BigDecimal("6510099.11"), new BigDecimal("7360101.63")),
-                1,
-                0
-        );
-        IO.println(t1);
-        IO.println(t2);
+
+        List<Transaction> lista = new TransactionIngestor(RAIZ + "/modulo1-projeto-zenon-bank/data/PS_20174392719_1491204439457_log.csv").ler(10);
+
+        lista.forEach(System.out::println);
     }
 }
