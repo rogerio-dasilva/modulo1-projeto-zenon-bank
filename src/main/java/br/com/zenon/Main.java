@@ -8,13 +8,62 @@ public class Main {
 
     static void main() {
 
-//        List<Resultado<Transaction>> listaRuim = new TransactionIngestor(RAIZ + "/modulo1-projeto-zenon-bank/data/paysim_with_bad_data.csv").ler(100);
-        List<Resultado<Transaction>> lista = new TransactionIngestor(RAIZ + "/modulo1-projeto-zenon-bank/data/PS_20174392719_1491204439457_log.csv").ler(50_000);
-//        List<Resultado<Transaction>> fraud = new TransactionIngestor(RAIZ + "/modulo1-projeto-zenon-bank/data/paysim_fraud.csv").ler(50_000);
+        List<Resultado<Transaction>> lista = new TransactionIngestor(RAIZ + "/modulo1-projeto-zenon-bank/data/PS_20174392719_1491204439457_log.csv").ler(100_000);
 
+        benchmarkFirst(lista, "C1231006815");
+        benchmarkFirst(lista, "C12345");
+        benchmarkLast(lista, "C1868032458");
+//        fraudAnalyzer(lista);
+    }
+
+    private static void benchmarkLast(List<Resultado<Transaction>> lista, String cliente) {
+//        var tr =new ListTransactionListRepository(lista);
+//        var transaction = tr.getTransactionLastPorNomeOrigem(cliente);
+//
+//        if(transaction.isEmpty()){
+//            IO.println("Transação não encontrada para o cliente: " + cliente);
+//        } else {
+//            IO.println(transaction.get());
+//        }
+
+        new ListTransactionListRepository(lista).getTransactionLastPorNomeOrigem(cliente)
+                .ifPresentOrElse(
+                        t -> IO.println(t),
+                        () -> IO.println("Transação não encontrada para o cliente: " + cliente)
+                );
+
+        new MapTransactionListRepository(lista).getTransactionLastPorNomeOrigem(cliente)
+                .ifPresentOrElse(
+                        t -> IO.println(t),
+                        () -> IO.println("Transação não encontrada para o cliente: " + cliente)
+                );
+    }
+    private static void benchmarkFirst(List<Resultado<Transaction>> lista, String cliente) {
+//        var listaRepo = new ListTransactionListRepository(lista);
+//        var transaction = listaRepo.getTransactionFirstPorNomeOrigem(cliente);
+//
+//        if(transaction.isEmpty()){
+//            IO.println("Transação não encontrada para o cliente: " + cliente);
+//        } else {
+//            IO.println(transaction.get());
+//        }
+        new ListTransactionListRepository(lista).getTransactionFirstPorNomeOrigem(cliente)
+                .ifPresentOrElse(
+                        t -> IO.println(t),
+                        () -> IO.println("Transação não encontrada para o cliente: " + cliente)
+                );
+
+        new MapTransactionListRepository(lista).getTransactionFirstPorNomeOrigem(cliente)
+                .ifPresentOrElse(
+                        t -> IO.println(t),
+                        () -> IO.println("Transação não encontrada para o cliente: " + cliente)
+                );
+
+    }
+
+    private static void fraudAnalyzer(List<Resultado<Transaction>> lista) {
         IO.println(lista.size());
 
-//        lista.forEach(r -> System.out.println(r.getResultado()));
         var fraude = new FraudAnalyzer(lista);
         fraude.quantidadeFraudes();
         fraude.maioresValoresFraudes();
