@@ -8,12 +8,18 @@ public class Main {
 
     static void main() {
 
-        List<Resultado<Transaction>> lista = new TransactionIngestor(RAIZ + "/modulo1-projeto-zenon-bank/data/PS_20174392719_1491204439457_log.csv").ler(100_000);
-
-        benchmarkFirst(lista, "C1231006815");
-        benchmarkFirst(lista, "C12345");
-        benchmarkLast(lista, "C1868032458");
+//        List<Resultado<Transaction>> lista = new TransactionIngestor(RAIZ + "/modulo1-projeto-zenon-bank/data/PS_20174392719_1491204439457_log.csv").ler(100_000);
+//        benchmarkFirst(lista, "C1231006815");
+//        benchmarkFirst(lista, "C12345");
+//        benchmarkLast(lista, "C1868032458");
 //        fraudAnalyzer(lista);
+
+            report();
+    }
+
+    private static void report() {
+        TransactionReport report = new TransactionReport(RAIZ + "/modulo1-projeto-zenon-bank/data/PS_20174392719_1491204439457_log.csv");
+        report.relatorio(0);
     }
 
     private static void benchmarkLast(List<Resultado<Transaction>> lista, String cliente) {
