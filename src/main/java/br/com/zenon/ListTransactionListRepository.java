@@ -27,4 +27,9 @@ public class ListTransactionListRepository implements ITransactionListRepository
         IO.println(String.format("List Last.  Tempo gasto: %f segundos", (System.nanoTime() - inicio) / 1_000_000_000D ));
         return op;
     }
+
+    @Override
+    public boolean save(Transaction transaction) {
+        return false;
+    }
 }
