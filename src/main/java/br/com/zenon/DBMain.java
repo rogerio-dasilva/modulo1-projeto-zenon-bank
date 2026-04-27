@@ -26,10 +26,10 @@ public class DBMain {
 
     private static void incluir(List<Transaction> lista) {
         long inicio = System.nanoTime();
-//        lista.stream().forEach(t -> {
-//           sqlRepository.save(t);
-//        });
-        sqlRepository.saveAll(lista);
+        lista.stream().forEach(t -> {
+           sqlRepository.save(t);
+        });
+//        sqlRepository.saveAll(lista);
 
         IO.println(String.format("SAVE. Tempo gasto: %f segundos", (System.nanoTime() - inicio) / 1_000_000_000D));
     }
