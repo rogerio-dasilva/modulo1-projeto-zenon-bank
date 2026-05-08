@@ -20,3 +20,12 @@ CREATE TABLE meudb.zenon_bank.TRANSACTIONS (
 delete from meudb.zenon_bank.TRANSACTIONS where id > 0;
 
 select * from meudb.zenon_bank.TRANSACTIONS;
+
+select count(*) from meudb.zenon_bank.TRANSACTIONS;
+-- total de registros: 6362620
+
+select count(*) from meudb.zenon_bank.TRANSACTIONS where is_fraud = true;
+-- total de registros fraudulentos: 8531--
+
+select sum(amount) from meudb.zenon_bank.TRANSACTIONS;
+-- total de valor movimentado: 1144392944759.77

@@ -109,10 +109,10 @@ public class TransactionSQLRepository implements ITransactionListRepository {
                 statement.addBatch(sql);
                 batchCont += 1;
 
-                if(batchCont > 100){
-                    statement.executeBatch();
-                    batchCont = 0;
-                }
+//                if(batchCont > 100){
+//                    statement.executeBatch();
+//                    batchCont = 0;
+//                }
 
             }
             statement.executeBatch();
