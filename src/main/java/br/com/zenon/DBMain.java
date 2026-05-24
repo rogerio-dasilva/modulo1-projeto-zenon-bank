@@ -9,7 +9,10 @@ public class DBMain {
 
     static void main() {
         List<Transaction> lista = new TransactionIngestor(RAIZ + "/modulo1-projeto-zenon-bank/data/PS_20174392719_1491204439457_log.csv")
-                .ler(10_000).stream().map(t -> t.getResultado()).toList();
+                .ler(10_000)
+                .stream()
+                .map(t -> t.getResultado())
+                .toList();
 
         incluir(lista);
         buscar("C1231006815");
@@ -26,10 +29,12 @@ public class DBMain {
 
     private static void incluir(List<Transaction> lista) {
         long inicio = System.nanoTime();
-        lista.stream().forEach(t -> {
-           sqlRepository.save(t);
-        });
-//        sqlRepository.saveAll(lista);
+        boolean all = true;
+        if (all) {
+            sqlRepository.saveAll(lista);
+        } else {
+            lista.stream().forEach(sqlRepository::save);
+        }
 
         IO.println(String.format("SAVE. Tempo gasto: %f segundos", (System.nanoTime() - inicio) / 1_000_000_000D));
     }

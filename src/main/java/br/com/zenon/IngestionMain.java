@@ -1,9 +1,6 @@
 package br.com.zenon;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class IngestionMain {
 
@@ -17,14 +14,18 @@ public class IngestionMain {
 //                .ler(10_000).stream().map(t -> t.getResultado()).toList();
 
 
-        incluir(eficiente);
+//        incluirStream(eficiente);
+//        incluirStreamBatch(eficiente);
+//        incluirStreamAsBatch(eficiente);
+        incluirStreamAsBatchService(eficiente);
+//        incluirService(eficiente);
 //        buscar("C1231006815");
 //        buscar("C12345");
     }
 
     // Primeiro: 1 hora e meia (SAVE. Tempo gasto: 5646,705666 segundos)
-    // Segundo: 7 minutos (SAVE. Tempo gasto: 441,142330 segundos)
-    // Terceiro:
+    // Segundo: 7 minutos (SAVE. Tempo gasto: 441,142330 segundos);
+    // Terceiro: 2 minutos (SAVE. Tempo gasto: 117,847125 segundos)
 
     private static void buscar(String nome) {
         var resp = sqlRepository.getTransactionFirstPorNomeOrigem(nome);
@@ -34,10 +35,32 @@ public class IngestionMain {
         );
     }
 
-    private static void incluir(EfficientTransactionIngestor efficientTransactionIngestor) {
+    private static void incluirStream(EfficientTransactionIngestor efficientTransactionIngestor) {
         IO.println(LocalDateTime.now());
         long inicio = System.nanoTime();
-        efficientTransactionIngestor.readBatch(10_000, t -> sqlRepository.saveAll(t));
+        efficientTransactionIngestor.readAsStream(10_000, t -> sqlRepository.save(t));
+        IO.println(String.format("SAVE. Tempo gasto: %f segundos", (System.nanoTime() - inicio) / 1_000_000_000D));
+        IO.println(LocalDateTime.now());
+    }
+
+    private static void incluirStreamBatch(EfficientTransactionIngestor efficientTransactionIngestor) {
+        IO.println(LocalDateTime.now());
+        long inicio = System.nanoTime();
+        efficientTransactionIngestor.readBatch(0, 100, t -> sqlRepository.saveAll(t));
+        IO.println(String.format("SAVE. Tempo gasto: %f segundos", (System.nanoTime() - inicio) / 1_000_000_000D));
+        IO.println(LocalDateTime.now());
+    }
+    private static void incluirStreamAsBatch(EfficientTransactionIngestor efficientTransactionIngestor) {
+        IO.println(LocalDateTime.now());
+        long inicio = System.nanoTime();
+        efficientTransactionIngestor.readAsBatch( t -> sqlRepository.saveAll(t));
+        IO.println(String.format("SAVE. Tempo gasto: %f segundos", (System.nanoTime() - inicio) / 1_000_000_000D));
+        IO.println(LocalDateTime.now());
+    }
+    private static void incluirStreamAsBatchService(EfficientTransactionIngestor efficientTransactionIngestor) {
+        IO.println(LocalDateTime.now());
+        long inicio = System.nanoTime();
+        efficientTransactionIngestor.readAsBatchService( t -> sqlRepository.saveAll(t));
         IO.println(String.format("SAVE. Tempo gasto: %f segundos", (System.nanoTime() - inicio) / 1_000_000_000D));
         IO.println(LocalDateTime.now());
     }
@@ -45,7 +68,7 @@ public class IngestionMain {
     private static void incluirService(EfficientTransactionIngestor efficientTransactionIngestor) {
         IO.println(LocalDateTime.now());
         long inicio = System.nanoTime();
-        efficientTransactionIngestor.readBatchThread(10_000, t -> sqlRepository.saveAll(t));
+        efficientTransactionIngestor.readBatchThread(2_500, t -> sqlRepository.saveAll(t));
         IO.println(String.format("SAVE. Tempo gasto: %f segundos", (System.nanoTime() - inicio) / 1_000_000_000D));
         IO.println(LocalDateTime.now());
     }

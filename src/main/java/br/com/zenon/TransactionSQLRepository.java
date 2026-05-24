@@ -61,6 +61,10 @@ public class TransactionSQLRepository implements ITransactionListRepository {
 
     @Override
     public boolean save(Transaction transaction) {
+        return prepareStatement(transaction);
+    }
+
+    private boolean statement(Transaction transaction) {
         try(Statement statement = connection.createStatement();) {
 
             String sql = String.format("INSERT INTO meudb.zenon_bank.transactions (step, type, amount, origin_name, origin_old_balance, origin_new_balance, recipient_name, recipient_old_balance, recipient_new_balance, is_fraud, is_flagged_fraud) " +
@@ -83,11 +87,37 @@ public class TransactionSQLRepository implements ITransactionListRepository {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+    private boolean prepareStatement(Transaction transaction) {
+        String sql = "INSERT INTO meudb.zenon_bank.transactions (step, type, amount, origin_name, origin_old_balance, origin_new_balance, recipient_name, recipient_old_balance, recipient_new_balance, is_fraud, is_flagged_fraud) " +
+        "VALUES (? , ? ,  ? , ? , ? , ? , ? , ? , ? , ? , ? )";
+        try(PreparedStatement statement = connection.prepareStatement(sql);) {
 
+            statement.setInt(1, transaction.step());
+            statement.setString(2, transaction.type().name());
+            statement.setBigDecimal(3, transaction.amount());
+            statement.setString(4, transaction.origin().name());
+            statement.setBigDecimal(5, transaction.origin().oldbalance());
+            statement.setBigDecimal(6, transaction.origin().newbalance());
+            statement.setString(7, transaction.recipient().name());
+            statement.setBigDecimal(8, transaction.recipient().oldbalance());
+            statement.setBigDecimal(9, transaction.recipient().newbalance());
+            statement.setBoolean(10, transaction.isFraud());
+            statement.setBoolean(11, transaction.isFlaggedFraud());
+
+            return statement.execute();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     public boolean saveAll(List<Transaction> lista) {
+        return prepareStatementBatch(lista);
+    }
+
+    private boolean statementBatch(List<Transaction> lista) {
         int batchCont = 0;
 
         try(Statement statement = connection.createStatement();) {
@@ -109,13 +139,54 @@ public class TransactionSQLRepository implements ITransactionListRepository {
                 statement.addBatch(sql);
                 batchCont += 1;
 
-//                if(batchCont > 100){
-//                    statement.executeBatch();
-//                    batchCont = 0;
-//                }
+                if(batchCont > 100){
+                    statement.executeBatch();
+                    statement.clearBatch();
+                    batchCont = 0;
+                }
 
             }
             statement.executeBatch();
+            statement.clearBatch();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return true;
+    }
+
+    private boolean prepareStatementBatch(List<Transaction> lista) {
+        int batchCont = 0;
+        String sql = "INSERT INTO meudb.zenon_bank.transactions (step, type, amount, origin_name, origin_old_balance, origin_new_balance, recipient_name, recipient_old_balance, recipient_new_balance, is_fraud, is_flagged_fraud) " +
+                "VALUES (? , ? ,  ? , ? , ? , ? , ? , ? , ? , ? , ? )";
+
+        try(PreparedStatement statement = connection.prepareStatement(sql); ) {
+            for (Transaction transaction : lista) {
+
+                statement.setInt(1, transaction.step());
+                statement.setString(2, transaction.type().name());
+                statement.setBigDecimal(3, transaction.amount());
+                statement.setString(4, transaction.origin().name());
+                statement.setBigDecimal(5, transaction.origin().oldbalance());
+                statement.setBigDecimal(6, transaction.origin().newbalance());
+                statement.setString(7, transaction.recipient().name());
+                statement.setBigDecimal(8, transaction.recipient().oldbalance());
+                statement.setBigDecimal(9, transaction.recipient().newbalance());
+                statement.setBoolean(10, transaction.isFraud());
+                statement.setBoolean(11, transaction.isFlaggedFraud());
+
+                statement.addBatch();
+                batchCont += 1;
+
+                if(batchCont > 1000){
+                    statement.executeBatch();
+                    statement.clearBatch();
+                    batchCont = 0;
+                }
+
+            }
+            statement.executeBatch();
+            statement.clearBatch();
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
